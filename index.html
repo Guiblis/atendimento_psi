@@ -9,7 +9,7 @@
 <body>
 
   <header>
-    <div class="logo" onclick="showView('home')">Psicologia Clínica • TCC</div>
+    <div class="logo" onclick="showView('home')">Painel de Gerenciamento Psi</div>
     <nav>
       <button class="nav-btn active" id="nav-home" onclick="showView('home')">Início & Ferramentas</button>
       <button class="nav-btn" id="nav-clients" onclick="showView('clients')">Meus Clientes</button>
@@ -21,7 +21,7 @@
   <div id="view-home" class="view active">
     <section class="hero">
       <h1>Apoio Clínico & Gestão de Casos</h1>
-      <p>Painel pessoal 100% local (sem login e sem IA em dados clínicos). Prontuário com anamnese TCC, contrato híbrido, evoluções, relatórios locais, tarefas por quadro e envio de horários ao Google Sheets.</p>
+      <p>Painel para apoio nas consultas.</p>
       <button class="btn" onclick="rolarSuave('ferramentas')">Ver Ferramentas</button>
       <button class="btn btn-secondary" onclick="showView('clients')">Ir para Meus Clientes</button>
     </section>
@@ -32,7 +32,7 @@
         <div class="card">
           <h3>Cronômetro de Sessão</h3>
           <p class="subtitle">Alerta visual quando faltam 5 minutos (50 min padrão).</p>
-          <div class="timer-display" id="timerDisplay">50:00</div>
+          <div class="timer-display" id="timerDisplay">45:00</div>
           <div class="btn-group">
             <button class="btn" onclick="startTimer()">Iniciar</button>
             <button class="btn btn-secondary" onclick="pauseTimer()">Pausar</button>
@@ -51,7 +51,7 @@
 
         <div class="card">
           <h3>Rascunho Temporário</h3>
-          <p class="subtitle">Nada é enviado para nuvem. Copie para a evolução do cliente e limpe.</p>
+          <p class="subtitle">Salvo localmente. Copie para a evolução do cliente e limpe.</p>
           <textarea id="sessionNotes" placeholder="Palavras-chave da sessão..."></textarea>
           <div class="btn-group" style="justify-content: flex-start;">
             <button class="btn" onclick="copyNotes()">Copiar texto</button>
