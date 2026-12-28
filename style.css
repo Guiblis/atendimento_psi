@@ -76,6 +76,8 @@ nav {
 }
 
 .nav-btn {
+  position: relative;
+  overflow: hidden;
   background: transparent;
   border: 1px solid transparent;
   color: var(--text-muted);
@@ -83,13 +85,24 @@ nav {
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition:
+    background-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   font-size: 0.95rem;
 }
 
 .nav-btn:hover {
   color: var(--lav-700);
   background-color: var(--lav-100);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(81, 54, 149, 0.12);
+}
+
+.nav-btn:active {
+  transform: translateY(0) scale(0.98);
 }
 
 .nav-btn.active {
@@ -131,6 +144,8 @@ nav {
 
 /* Botões */
 .btn {
+  position: relative;
+  overflow: hidden;
   background-color: var(--lav-500);
   color: var(--white);
   border: 1px solid transparent;
@@ -138,16 +153,46 @@ nav {
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.1s ease;
+  transition:
+    background-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   font-size: 0.92rem;
+}
+
+.btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.28),
+    transparent
+  );
+  transform: skewX(-20deg);
+  transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn:hover::after {
+  left: 140%;
 }
 
 .btn:hover {
   background-color: var(--lav-700);
+  transform: translateY(-1.5px);
+  box-shadow: 0 8px 18px rgba(81, 54, 149, 0.22);
 }
 
 .btn:active {
-  transform: translateY(1px);
+  transform: translateY(0) scale(0.98);
+  box-shadow: 0 3px 8px rgba(81, 54, 149, 0.16);
 }
 
 .btn-secondary {
@@ -158,6 +203,9 @@ nav {
 
 .btn-secondary:hover {
   background-color: var(--lav-100);
+  border-color: var(--lav-300);
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 14px rgba(81, 54, 149, 0.12);
 }
 
 .btn-danger {
@@ -168,12 +216,20 @@ nav {
 
 .btn-danger:hover {
   background-color: var(--danger-hover);
+  border-color: var(--danger);
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 14px rgba(155, 58, 84, 0.16);
 }
 
 .btn.active-tab {
   background-color: var(--lav-700);
   color: var(--white);
   border-color: var(--lav-700);
+}
+
+.btn.active-tab:hover {
+  background-color: var(--lav-700);
+  box-shadow: 0 6px 16px rgba(81, 54, 149, 0.22);
 }
 
 .btn-group {
@@ -415,6 +471,16 @@ footer {
   color: var(--text-muted);
   font-size: 0.85rem;
   background-color: var(--peach-soft);
+}
+
+/* Acessibilidade: reduz movimento se o sistema pedir */
+@media (prefers-reduced-motion: reduce) {
+  .nav-btn,
+  .btn,
+  .btn::after {
+    transition: none !important;
+    transform: none !important;
+  }
 }
 
 /* Responsividade */
