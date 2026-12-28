@@ -139,6 +139,7 @@
         <button class="btn btn-secondary" data-sub="plano" onclick="switchSubTab('plano')">Plano & Metas</button>
         <button class="btn btn-secondary" data-sub="relatorio" onclick="switchSubTab('relatorio')">Relatórios do Dia</button>
         <button class="btn btn-secondary" data-sub="tarefas" onclick="switchSubTab('tarefas')">Tarefas de Casa</button>
+        <button class="btn btn-secondary" data-sub="testes" onclick="switchSubTab('testes')">Testes & Escalas</button>
       </div>
 
       <!-- SUB-ABA 1: ANAMNESE -->
@@ -285,6 +286,102 @@
         <div class="feedback" id="tarefasFeedback" style="margin-bottom:1rem;"></div>
         <div id="tasksList"></div>
       </div>
+
+      <!-- SUB-ABA 7: TESTES & ESCALAS (REGISTRO LOCAL + ESCALAS ABERTAS) -->
+      <div id="sub-testes" class="sub-panel card">
+        <h3>Testes & Escalas</h3>
+        <p class="subtitle">Para testes restritos (ex.: BFP), registre apenas os resultados dos 5 fatores após correção no material oficial. Abaixo também há escalas abertas de autorrelato (GAD-7 e PHQ-9) com cálculo local.</p>
+
+        <div class="block-divider no-print">
+          <h4>Registrar Resultado de Teste / Avaliação</h4>
+          <form onsubmit="addTestRecord(event)" style="margin-bottom: 1rem;">
+            <div class="form-grid">
+              <div>
+                <label for="test_nome">Instrumento / Teste</label>
+                <select id="test_nome" required onchange="toggleBfpFields()">
+                  <option value="BFP (Bateria Fatorial de Personalidade)">BFP (Bateria Fatorial de Personalidade)</option>
+                  <option value="GAD-7 (Ansiedade)">GAD-7 (Ansiedade)</option>
+                  <option value="PHQ-9 (Depressão)">PHQ-9 (Depressão)</option>
+                  <option value="BAI (Inventário de Ansiedade)">BAI (Inventário de Ansiedade)</option>
+                  <option value="BDI-II (Inventário de Depressão)">BDI-II (Inventário de Depressão)</option>
+                  <option value="Outro">Outro</option>
+                </select>
+              </div>
+              <div>
+                <label for="test_data">Data de aplicação</label>
+                <input type="date" id="test_data" required />
+              </div>
+              <div>
+                <label for="test_escore">Escore geral / Classificação</label>
+                <input type="text" id="test_escore" placeholder="Ex.: Perfil equilibrado / Moderado" />
+              </div>
+            </div>
+
+            <div id="bfpFactorsBox" class="form-grid" style="margin-top:0.5rem;">
+              <div>
+                <label for="bfp_neuroticismo">BFP — Neuroticismo</label>
+                <input type="text" id="bfp_neuroticismo" placeholder="Ex.: P65 / Médio-alto" />
+              </div>
+              <div>
+                <label for="bfp_extroversao">BFP — Extroversão</label>
+                <input type="text" id="bfp_extroversao" placeholder="Ex.: P50 / Médio" />
+              </div>
+              <div>
+                <label for="bfp_socializacao">BFP — Socialização</label>
+                <input type="text" id="bfp_socializacao" placeholder="Ex.: P70 / Alto" />
+              </div>
+              <div>
+                <label for="bfp_realizacoes">BFP — Realização</label>
+                <input type="text" id="bfp_realizacoes" placeholder="Ex.: P55 / Médio" />
+              </div>
+              <div>
+                <label for="bfp_abertura">BFP — Abertura</label>
+                <input type="text" id="bfp_abertura" placeholder="Ex.: P60 / Médio-alto" />
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div>
+                <label for="test_obs">Síntese clínica / Observações</label>
+                <textarea id="test_obs" placeholder="Observações de aplicação, contexto e integração clínica..."></textarea>
+              </div>
+            </div>
+            <button type="submit" class="btn">Salvar Registro de Teste</button>
+            <div class="feedback" id="testesFeedback"></div>
+          </form>
+        </div>
+
+        <div class="block-divider no-print">
+          <h4>Escalas Abertas (Cálculo Automático Local)</h4>
+          <div class="form-grid" style="margin-bottom:0.75rem;">
+            <div>
+              <label for="scale_type">Escala</label>
+              <select id="scale_type" onchange="renderScaleForm()">
+                <option value="gad7">GAD-7 (Ansiedade — 7 itens, 0–21)</option>
+                <option value="phq9">PHQ-9 (Depressão — 9 itens, 0–27)</option>
+              </select>
+            </div>
+            <div>
+              <label for="scale_data">Data da aplicação</label>
+              <input type="date" id="scale_data" />
+            </div>
+          </div>
+          <div id="scaleQuestionsContainer"></div>
+          <div class="toolbar-actions" style="margin-top:0.5rem;">
+            <button type="button" class="btn" onclick="calculateAndSaveScale()">Calcular e Salvar no Prontuário</button>
+          </div>
+          <div class="feedback" id="scaleFeedback"></div>
+        </div>
+
+        <div class="block-divider">
+          <h4>Histórico de Testes & Escalas do Paciente</h4>
+          <div id="testsList"></div>
+        </div>
+
+        <div class="toolbar-actions no-print">
+          <button class="btn" onclick="window.print()">Imprimir / Salvar PDF</button>
+        </div>
+      </div>
     </main>
   </div>
 
@@ -332,6 +429,48 @@
       bipolaridade: 'Bipolaridade',
       transtorno_alimentar: 'Transtorno alimentar',
       evitacao_toc: 'Evitação / TOC'
+    };
+
+    const SCALES = {
+      gad7: {
+        title: 'GAD-7 (Ansiedade)',
+        items: [
+          'Sentir-se nervoso(a), ansioso(a) ou muito tenso(a)',
+          'Não ser capaz de impedir ou controlar preocupações',
+          'Preocupar-se muito com diversas coisas',
+          'Dificuldade para relaxar',
+          'Ficar tão agitado(a) que é difícil permanecer sentado(a)',
+          'Ficar facilmente aborrecido(a) ou irritado(a)',
+          'Sentir medo como se algo horrível fosse acontecer'
+        ],
+        classify(score) {
+          if (score <= 4) return 'Mínima (0–4)';
+          if (score <= 9) return 'Leve (5–9)';
+          if (score <= 14) return 'Moderada (10–14)';
+          return 'Grave (15–21)';
+        }
+      },
+      phq9: {
+        title: 'PHQ-9 (Depressão)',
+        items: [
+          'Pouco interesse ou prazer em fazer as coisas',
+          'Sentir-se para baixo, deprimido(a) ou sem perspectiva',
+          'Dificuldade para adormecer/continuar dormindo ou dormir demais',
+          'Sentir-se cansado(a) ou com pouca energia',
+          'Falta de apetite ou comendo demais',
+          'Sentir-se mal consigo mesmo(a) ou que falhou',
+          'Dificuldade para se concentrar',
+          'Lentidão ou agitação psicomotora notável',
+          'Pensamentos de se ferir ou de que estaria melhor morto(a)'
+        ],
+        classify(score) {
+          if (score <= 4) return 'Mínima (0–4)';
+          if (score <= 9) return 'Leve (5–9)';
+          if (score <= 14) return 'Moderada (10–14)';
+          if (score <= 19) return 'Moderadamente grave (15–19)';
+          return 'Grave (20–27)';
+        }
+      }
     };
 
     function loadDB() {
@@ -464,7 +603,7 @@
         : mod === 'Online'
         ? '6. ATENDIMENTO ONLINE: Videochamada em ambiente reservado, sem gravação em áudio ou vídeo por nenhuma das partes.'
         : '6. ATENDIMENTO HÍBRIDO: Alternância entre presencial e online conforme necessidade clínica, com sigilo e proibição de gravação no formato online.';
-      return `CONTRATO TERAPÊUTICO (TCC)\n\n1. IDENTIFICAÇÃO: ${client.nome} (${PROFILE_LABELS[client.perfil]}) • Modalidade: ${mod} • Horário: ${client.horario || 'A definir'} • Data: ${hoje}\n2. DURAÇÃO E FREQUÊNCIA: Sessões de ~50 min.\n3. SIGILO: Conforme Código de Ética do Psicólogo e exceções legais.\n4. REMARCAÇÕES: Aviso prévio de 24h.\n5. HONORÁRIOS: R$ ${client.valor || '______'}.\n${bloco}\n7. EMERGÊNCIAS: Não substitui pronto-socorro/SAMU (192).\n\n___________________________\nPsicólogo(a) — CRP XX/XXXXX\n\n___________________________\nPaciente / Responsável`;
+      return `CONTRATO TERAPÊUTICO (TCC)\n\n1. IDENTIFICAÇÃO: ${client.nome} (${PROFILE_LABELS[client.perfil]}) • Modalidade: ${mod} • Horário: ${client.horario || 'A definir'} • Data: ${hoje}\n2. DURAÇÃO E FREQUÊNCIA: Sessões de ~50 min.\n3. SIGILO: Conforme Código de Ética do Psicólogo e exceções legais.\n4. REMARCAÇÕES: Aviso prévio de 24h.\n5. HONORÁRIOS: R$ ${client.valor || '______'}.\n${bloco}\n7. EMERGÊNCIAS: Não substitui pronto-socorro/SAMU (192).\n\n___________________________\nPsicólogo(a) — CRP 06/226295\n\n___________________________\nPaciente / Responsável`;
     }
 
     function addClient(e) {
@@ -484,7 +623,8 @@
         sessoes: [],
         plano: { crencas: '', metas: '', proximos: '' },
         relatorio: '',
-        tarefas: []
+        tarefas: [],
+        testes: []
       };
       client.contrato = buildContractText(client, mod);
       clients.unshift(client);
@@ -508,7 +648,7 @@
               <span class="badge">${PROFILE_LABELS[c.perfil]}</span>
             </div>
             <p class="subtitle" style="margin-bottom:0.25rem;">${escapeHtml(c.contratoModalidade || c.modalidade)} • ${escapeHtml(c.horario || 'Horário a definir')}</p>
-            <p class="subtitle" style="margin-bottom:0;">Sessões: <strong>${(c.sessoes || []).length}</strong> • Tarefas: <strong>${(c.tarefas || []).length}</strong></p>
+            <p class="subtitle" style="margin-bottom:0;">Sessões: <strong>${(c.sessoes || []).length}</strong> • Tarefas: <strong>${(c.tarefas || []).length}</strong> • Testes: <strong>${(c.testes || []).length}</strong></p>
           </div>
           <button class="btn" onclick="openClient('${c.id}')">Abrir Prontuário</button>
         </div>
@@ -535,9 +675,14 @@
       document.getElementById('relatorioFeedback').textContent = '';
       document.getElementById('tarefasFeedback').textContent = '';
       document.getElementById('sessionFeedback').textContent = '';
+      document.getElementById('testesFeedback').textContent = '';
+      document.getElementById('scaleFeedback').textContent = '';
 
+      toggleBfpFields();
+      renderScaleForm();
       renderSessions(client);
       renderTasks(client);
+      renderTests(client);
       switchSubTab('anamnese');
       showView('client-detail');
     }
@@ -717,6 +862,130 @@
       } else {
         fallbackCopy(texto, feedback);
       }
+    }
+
+    // Testes & Escalas
+    function toggleBfpFields() {
+      const nome = document.getElementById('test_nome').value;
+      const box = document.getElementById('bfpFactorsBox');
+      if (box) box.style.display = nome.startsWith('BFP') ? 'grid' : 'none';
+    }
+
+    function addTestRecord(e) {
+      e.preventDefault();
+      const c = getCurrentClient(); if (!c) return;
+      const nome = document.getElementById('test_nome').value;
+      const fatores = nome.startsWith('BFP') ? {
+        neuroticismo: document.getElementById('bfp_neuroticismo').value.trim(),
+        extroversao: document.getElementById('bfp_extroversao').value.trim(),
+        socializacao: document.getElementById('bfp_socializacao').value.trim(),
+        realizacoes: document.getElementById('bfp_realizacoes').value.trim(),
+        abertura: document.getElementById('bfp_abertura').value.trim()
+      } : null;
+
+      c.testes = c.testes || [];
+      c.testes.unshift({
+        id: 'tst_' + Date.now(),
+        nome,
+        data: document.getElementById('test_data').value,
+        escore: document.getElementById('test_escore').value.trim(),
+        fatores,
+        obs: document.getElementById('test_obs').value.trim()
+      });
+
+      saveDB();
+      e.target.reset();
+      toggleBfpFields();
+      renderTests(c);
+      document.getElementById('testesFeedback').textContent = 'Registro de teste salvo localmente.';
+    }
+
+    function renderScaleForm() {
+      const type = document.getElementById('scale_type').value;
+      const scale = SCALES[type];
+      const container = document.getElementById('scaleQuestionsContainer');
+      if (!scale || !container) return;
+
+      container.innerHTML = scale.items.map((item, idx) => `
+        <div class="task-item" style="padding:0.75rem 1rem;">
+          <label for="sc_${type}_${idx}" style="margin-bottom:0.35rem;">${idx + 1}. ${escapeHtml(item)}</label>
+          <select id="sc_${type}_${idx}">
+            <option value="0">0 — Nenhuma vez</option>
+            <option value="1">1 — Vários dias</option>
+            <option value="2">2 — Mais da metade dos dias</option>
+            <option value="3">3 — Quase todos os dias</option>
+          </select>
+        </div>
+      `).join('');
+    }
+
+    function calculateAndSaveScale() {
+      const c = getCurrentClient(); if (!c) return;
+      const type = document.getElementById('scale_type').value;
+      const scale = SCALES[type];
+      if (!scale) return;
+
+      let total = 0;
+      for (let i = 0; i < scale.items.length; i++) {
+        total += Number(document.getElementById(`sc_${type}_${i}`).value || 0);
+      }
+
+      const max = scale.items.length * 3;
+      const classificacao = scale.classify(total);
+      const data = document.getElementById('scale_data').value || new Date().toISOString().slice(0, 10);
+
+      c.testes = c.testes || [];
+      c.testes.unshift({
+        id: 'tst_' + Date.now(),
+        nome: scale.title,
+        data,
+        escore: `${total}/${max} — ${classificacao}`,
+        fatores: null,
+        obs: 'Pontuação calculada localmente via escala aberta de autorrelato.'
+      });
+
+      saveDB();
+      renderTests(c);
+      document.getElementById('scaleFeedback').textContent = `${scale.title}: ${total}/${max} (${classificacao}) — salvo no prontuário.`;
+    }
+
+    function deleteTestRecord(id) {
+      const c = getCurrentClient(); if (!c) return;
+      c.testes = (c.testes || []).filter(t => t.id !== id);
+      saveDB();
+      renderTests(c);
+    }
+
+    function renderTests(c) {
+      const el = document.getElementById('testsList');
+      if (!el) return;
+      const list = c.testes || [];
+      if (!list.length) { el.innerHTML = `<p class="subtitle">Nenhum teste ou escala registrada para este cliente.</p>`; return; }
+
+      el.innerHTML = list.map(t => {
+        const f = t.fatores;
+        const fatoresHtml = f ? `
+          <p style="margin-bottom:0.35rem; font-size:0.92rem;">
+            <strong>Fatores BFP:</strong>
+            Neuroticismo: ${escapeHtml(f.neuroticismo || '—')} •
+            Extroversão: ${escapeHtml(f.extroversao || '—')} •
+            Socialização: ${escapeHtml(f.socializacao || '—')} •
+            Realização: ${escapeHtml(f.realizacoes || '—')} •
+            Abertura: ${escapeHtml(f.abertura || '—')}
+          </p>` : '';
+
+        return `
+          <div class="session-item">
+            <div class="session-item-header">
+              <span>${escapeHtml(t.nome)} • ${escapeHtml(t.data)}</span>
+              <button class="btn btn-danger no-print" style="padding:0.25rem 0.6rem; font-size:0.8rem;" onclick="deleteTestRecord('${t.id}')">Remover</button>
+            </div>
+            ${t.escore ? `<p style="margin-bottom:0.35rem;"><strong>Resultado:</strong> ${escapeHtml(t.escore)}</p>` : ''}
+            ${fatoresHtml}
+            ${t.obs ? `<p style="white-space:pre-wrap; color:var(--text-muted);"><strong>Síntese:</strong> ${escapeHtml(t.obs)}</p>` : ''}
+          </div>
+        `;
+      }).join('');
     }
 
     function exportAllBackup() {
