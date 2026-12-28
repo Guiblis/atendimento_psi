@@ -504,6 +504,15 @@ footer {
 
 /* Impressão / Exportar PDF */
 @media print {
+  .print-only-header {
+  display: block;
+  text-align: center;
+  border-bottom: 1px solid #CCC;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.5rem;
+  font-size: 1rem;
+  color: #2E234A;
+}
   header,
   .hero,
   .sub-tabs,
@@ -512,7 +521,9 @@ footer {
   footer {
     display: none !important;
   }
-
+.print-only-header {
+  display: none;
+}
   body {
     background: #FFFFFF;
   }
