@@ -30,8 +30,8 @@
       <div class="grid">
         <div class="card">
           <h3>Cronômetro de Sessão</h3>
-          <p class="subtitle">Alerta visual quando faltam 5 minutos (45 min padrão).</p>
-          <div class="timer-display" id="timerDisplay">45:00</div>
+          <p class="subtitle">Alerta visual quando faltam 5 minutos (50 min padrão).</p>
+          <div class="timer-display" id="timerDisplay">50:00</div>
           <div class="btn-group">
             <button class="btn" onclick="startTimer()">Iniciar</button>
             <button class="btn btn-secondary" onclick="pauseTimer()">Pausar</button>
@@ -355,7 +355,7 @@
     }
 
     // Cronômetro
-    let totalSeconds = 45 * 60, timerInterval = null;
+    let totalSeconds = 50 * 60, timerInterval = null;
     const display = document.getElementById('timerDisplay');
     function updateDisplay() {
       const m = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
