@@ -507,15 +507,7 @@ footer {
 }
 /* Impressão / Exportar PDF */
 @media print {
-  .print-only-header {
-  display: block;
-  text-align: center;
-  border-bottom: 1px solid #CCC;
-  padding-bottom: 0.75rem;
-  margin-bottom: 1.5rem;
-  font-size: 1rem;
-  color: #2E234A;
-}
+  /* Oculta interface, navegação e ações no PDF */
   header,
   .hero,
   .sub-tabs,
@@ -524,17 +516,68 @@ footer {
   footer {
     display: none !important;
   }
+
+  /* Fundo limpo e cabeçalho com nome + CRP */
   body {
     background: #FFFFFF;
   }
 
+  .print-only-header {
+    display: block;
+    text-align: center;
+    border-bottom: 1px solid #CCC;
+    padding-bottom: 0.75rem;
+    margin-bottom: 1.5rem;
+    font-size: 1rem;
+    color: #2E234A;
+  }
+
+  /* Exibe apenas a sub-aba ativa do prontuário */
+  .sub-panel {
+    display: none !important;
+  }
+
+  .sub-panel.active {
+    display: block !important;
+  }
+
+  /* Evita cortes no meio de perguntas, respostas e cards */
   .card {
     box-shadow: none;
     border: 1px solid #CCC;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .form-grid {
+    display: block;
+  }
+
+  .form-grid > div {
+    margin-bottom: 0.9rem;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .block-divider,
+  .session-item,
+  .task-item {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  label,
+  h3,
+  h4 {
+    break-after: avoid;
+    page-break-after: avoid;
   }
 
   textarea {
     border: 1px solid #DDD;
     background: #FFF;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 80px;
   }
 }
