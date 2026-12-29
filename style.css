@@ -502,6 +502,9 @@ footer {
   }
 }
 
+.print-only-header {
+  display: none;
+}
 /* Impressão / Exportar PDF */
 @media print {
   .print-only-header {
@@ -521,9 +524,6 @@ footer {
   footer {
     display: none !important;
   }
-.print-only-header {
-  display: none;
-}
   body {
     background: #FFFFFF;
   }
