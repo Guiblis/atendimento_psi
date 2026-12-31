@@ -541,25 +541,31 @@ footer {
     display: block !important;
   }
 
-  /* Evita cortes no meio de perguntas, respostas e cards */
+  /* Permite que o card e as seções fluam desde a página 1 */
   .card {
     box-shadow: none;
     border: 1px solid #CCC;
-    break-inside: avoid;
-    page-break-inside: avoid;
+    break-inside: auto;
+    page-break-inside: auto;
+    margin-bottom: 0;
+  }
+
+  .block-divider {
+    break-inside: auto;
+    page-break-inside: auto;
   }
 
   .form-grid {
     display: block;
   }
 
+  /* Mantém cada pergunta + resposta, sessão ou tarefa junta */
   .form-grid > div {
     margin-bottom: 0.9rem;
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
-  .block-divider,
   .session-item,
   .task-item {
     break-inside: avoid;
