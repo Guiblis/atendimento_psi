@@ -27,42 +27,6 @@
   </div>
 
   <header>
-    <!-- Modal de Personalização de Cores -->
-<div id="colorModal" style="display:none; position:fixed; inset:0; background:rgba(46,35,74,0.65); z-index:9998; align-items:center; justify-content:center; padding:1.5rem;">
-  <div class="card" style="max-width:400px; width:100%; margin:0;">
-    <h3>Personalizar Cores</h3>
-    <p class="subtitle">As alterações ficam salvas neste navegador.</p>
-
-    <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
-      <div>
-        <label for="clr_bg">Fundo da página</label>
-        <input type="color" id="clr_bg" value="#F3DFD3" oninput="aplicarCoresLive()" style="height:42px; padding:2px; cursor:pointer;" />
-      </div>
-      <div>
-        <label for="clr_card">Fundo dos cartões</label>
-        <input type="color" id="clr_card" value="#FFFDFB" oninput="aplicarCoresLive()" style="height:42px; padding:2px; cursor:pointer;" />
-      </div>
-      <div>
-        <label for="clr_text">Cor das letras</label>
-        <input type="color" id="clr_text" value="#2E234A" oninput="aplicarCoresLive()" style="height:42px; padding:2px; cursor:pointer;" />
-      </div>
-      <div>
-        <label for="clr_input">Fundo dos campos</label>
-        <input type="color" id="clr_input" value="#F8ECE5" oninput="aplicarCoresLive()" style="height:42px; padding:2px; cursor:pointer;" />
-      </div>
-      <div>
-        <label for="clr_accent">Cor de destaque</label>
-        <input type="color" id="clr_accent" value="#7D61C1" oninput="aplicarCoresLive()" style="height:42px; padding:2px; cursor:pointer;" />
-      </div>
-    </div>
-
-    <div class="btn-group" style="justify-content:flex-start; margin-top:0.75rem;">
-      <button type="button" class="btn" onclick="salvarCoresModal()">Salvar</button>
-      <button type="button" class="btn btn-secondary" onclick="resetarCoresPadrao()">Restaurar Padrão</button>
-      <button type="button" class="btn btn-secondary" onclick="fecharModalCores()">Fechar</button>
-    </div>
-  </div>
-</div>
     <div class="logo" onclick="showView('home')">Painel de Apoio</div>
     <nav>
       <button class="nav-btn" onclick="abrirModalCores()">Cores</button>
@@ -72,6 +36,42 @@
     </nav>
   </header>
 
+  <!-- Modal de Personalização de Cores (fora do header) -->
+  <div id="colorModal" style="display:none; position:fixed; inset:0; background:rgba(46,35,74,0.65); z-index:9998; align-items:center; justify-content:center; padding:1.5rem;">
+    <div class="card" style="max-width:400px; width:100%; margin:0;">
+      <h3>Personalizar Cores</h3>
+      <p class="subtitle">As alterações ficam salvas neste navegador.</p>
+
+      <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+        <div>
+          <label for="clr_bg">Fundo da página</label>
+          <input type="color" id="clr_bg" value="#F3DFD3" oninput="aplicarCoresLive()" style="height:42px; padding:2px; cursor:pointer;" />
+        </div>
+        <div>
+          <label for="clr_card">Fundo dos cartões</label>
+          <input type="color" id="clr_card" value="#FFFDFB" oninput="aplicarCoresLive()" style="height:42px; padding:2px; cursor:pointer;" />
+        </div>
+        <div>
+          <label for="clr_text">Cor das letras</label>
+          <input type="color" id="clr_text" value="#2E234A" oninput="aplicarCoresLive()" style="height:42px; padding:2px; cursor:pointer;" />
+        </div>
+        <div>
+          <label for="clr_input">Fundo dos campos</label>
+          <input type="color" id="clr_input" value="#F8ECE5" oninput="aplicarCoresLive()" style="height:42px; padding:2px; cursor:pointer;" />
+        </div>
+        <div>
+          <label for="clr_accent">Cor de destaque</label>
+          <input type="color" id="clr_accent" value="#7D61C1" oninput="aplicarCoresLive()" style="height:42px; padding:2px; cursor:pointer;" />
+        </div>
+      </div>
+
+      <div class="btn-group" style="justify-content:flex-start; margin-top:0.75rem;">
+        <button type="button" class="btn" onclick="salvarCoresModal()">Salvar</button>
+        <button type="button" class="btn btn-secondary" onclick="resetarCoresPadrao()">Restaurar Padrão</button>
+        <button type="button" class="btn btn-secondary" onclick="fecharModalCores()">Fechar</button>
+      </div>
+    </div>
+  </div>
   <!-- TELA 1: INÍCIO & FERRAMENTAS GERAIS -->
   <div id="view-home" class="view active">
     <section class="hero">
