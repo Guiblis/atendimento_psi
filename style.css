@@ -463,6 +463,11 @@ textarea:focus {
   display: none;
 }
 
+.print-only-header,
+.print-mirror {
+  display: none;
+}
+
 /* Rodapé */
 footer {
   text-align: center;
@@ -502,22 +507,18 @@ footer {
   }
 }
 
-.print-only-header {
-  display: none;
-}
 /* Impressão / Exportar PDF */
 @media print {
-  /* Oculta interface, navegação e ações no PDF */
   header,
   .hero,
   .sub-tabs,
   .toolbar-actions,
   .no-print,
+  #pinLockOverlay,
   footer {
     display: none !important;
   }
 
-  /* Fundo limpo e cabeçalho com nome + CRP */
   body {
     background: #FFFFFF;
   }
@@ -532,7 +533,6 @@ footer {
     color: #2E234A;
   }
 
-  /* Exibe apenas a sub-aba ativa do prontuário */
   .sub-panel {
     display: none !important;
   }
@@ -541,7 +541,6 @@ footer {
     display: block !important;
   }
 
-  /* Permite que o card e as seções fluam desde a página 1 */
   .card {
     box-shadow: none;
     border: 1px solid #CCC;
@@ -559,15 +558,10 @@ footer {
     display: block;
   }
 
-  /* Mantém cada pergunta + resposta, sessão ou tarefa junta */
-  .form-grid > div {
-    margin-bottom: 0.9rem;
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
+  .form-grid > div,
   .session-item,
   .task-item {
+    margin-bottom: 0.9rem;
     break-inside: avoid;
     page-break-inside: avoid;
   }
@@ -580,10 +574,17 @@ footer {
   }
 
   textarea {
+    display: none !important;
+  }
+
+  .print-mirror {
+    display: block !important;
+    white-space: pre-wrap;
     border: 1px solid #DDD;
     background: #FFF;
-    overflow: visible !important;
-    height: auto !important;
-    min-height: 80px;
+    padding: 0.65rem 0.8rem;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    color: #2E234A;
   }
 }
