@@ -14,6 +14,42 @@
 
   <!-- Bloqueio local por PIN (SHA-256) -->
   <div id="pinLockOverlay" style="display:none; position:fixed; inset:0; background:rgba(46,35,74,0.92); z-index:9999; align-items:center; justify-content:center; padding:1.5rem;">
+    <!-- Modal de Personalização de Cores -->
+<div id="colorModal" style="display:none; position:fixed; inset:0; background:rgba(46,35,74,0.65); z-index:9998; align-items:center; justify-content:center; padding:1.5rem;">
+  <div class="card" style="max-width:400px; width:100%; margin:0;">
+    <h3>Personalizar Cores</h3>
+    <p class="subtitle">As alterações ficam salvas neste navegador.</p>
+
+    <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+      <div>
+        <label for="clr_bg">Fundo da página</label>
+        <input type="color" id="clr_bg" value="#F3DFD3" oninput="aplicarCoresLive()" style="height:42px; padding:2px; cursor:pointer;" />
+      </div>
+      <div>
+        <label for="clr_card">Fundo dos cartões</label>
+        <input type="color" id="clr_card" value="#FFFDFB" oninput="aplicarCoresLive()" style="height:42px; padding:2px; cursor:pointer;" />
+      </div>
+      <div>
+        <label for="clr_text">Cor das letras</label>
+        <input type="color" id="clr_text" value="#2E234A" oninput="aplicarCoresLive()" style="height:42px; padding:2px; cursor:pointer;" />
+      </div>
+      <div>
+        <label for="clr_input">Fundo dos campos</label>
+        <input type="color" id="clr_input" value="#F8ECE5" oninput="aplicarCoresLive()" style="height:42px; padding:2px; cursor:pointer;" />
+      </div>
+      <div>
+        <label for="clr_accent">Cor de destaque</label>
+        <input type="color" id="clr_accent" value="#7D61C1" oninput="aplicarCoresLive()" style="height:42px; padding:2px; cursor:pointer;" />
+      </div>
+    </div>
+
+    <div class="btn-group" style="justify-content:flex-start; margin-top:0.75rem;">
+      <button type="button" class="btn" onclick="salvarCoresModal()">Salvar</button>
+      <button type="button" class="btn btn-secondary" onclick="resetarCoresPadrao()">Restaurar Padrão</button>
+      <button type="button" class="btn btn-secondary" onclick="fecharModalCores()">Fechar</button>
+    </div>
+  </div>
+</div>
     <div class="card" style="max-width:380px; width:100%; margin:0; text-align:center;">
       <h3 id="pinTitle">Painel Bloqueado</h3>
       <p class="subtitle" id="pinSubtitle">Digite seu PIN local para acessar os prontuários.</p>
@@ -29,6 +65,7 @@
   <header>
     <div class="logo" onclick="showView('home')">Painel de Apoio</div>
     <nav>
+      <button class="nav-btn" onclick="abrirModalCores()">Cores</button>
       <button class="nav-btn active" id="nav-home" onclick="showView('home')">Início & Ferramentas</button>
       <button class="nav-btn" id="nav-clients" onclick="showView('clients')">Meus Clientes</button>
       <button class="nav-btn" onclick="lockNow()">Bloquear</button>
@@ -537,7 +574,73 @@
         }
       }
     };
+    const THEME_KEY = 'psi_theme_colors_v1';
+const DEFAULT_COLORS = {
+  '--peach-bg': '#F3DFD3',
+  '--white': '#FFFDFB',
+  '--text-main': '#2E234A',
+  '--peach-soft': '#F8ECE5',
+  '--lav-500': '#7D61C1'
+};
 
+function setCssColors(colors) {
+  Object.entries(colors).forEach(([varName, hex]) => {
+    document.documentElement.style.setProperty(varName, hex);
+  });
+}
+
+function getColorsFromInputs() {
+  return {
+    '--peach-bg': document.getElementById('clr_bg').value,
+    '--white': document.getElementById('clr_card').value,
+    '--text-main': document.getElementById('clr_text').value,
+    '--peach-soft': document.getElementById('clr_input').value,
+    '--lav-500': document.getElementById('clr_accent').value
+  };
+}
+
+function syncInputsWithColors(colors) {
+  document.getElementById('clr_bg').value = colors['--peach-bg'] || DEFAULT_COLORS['--peach-bg'];
+  document.getElementById('clr_card').value = colors['--white'] || DEFAULT_COLORS['--white'];
+  document.getElementById('clr_text').value = colors['--text-main'] || DEFAULT_COLORS['--text-main'];
+  document.getElementById('clr_input').value = colors['--peach-soft'] || DEFAULT_COLORS['--peach-soft'];
+  document.getElementById('clr_accent').value = colors['--lav-500'] || DEFAULT_COLORS['--lav-500'];
+}
+
+function carregarCoresSalvas() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(THEME_KEY) || 'null');
+    const colors = saved ? { ...DEFAULT_COLORS, ...saved } : DEFAULT_COLORS;
+    setCssColors(colors);
+    syncInputsWithColors(colors);
+  } catch (_) {
+    setCssColors(DEFAULT_COLORS);
+  }
+}
+
+function aplicarCoresLive() {
+  setCssColors(getColorsFromInputs());
+}
+
+function salvarCoresModal() {
+  const colors = getColorsFromInputs();
+  localStorage.setItem(THEME_KEY, JSON.stringify(colors));
+  fecharModalCores();
+}
+
+function resetarCoresPadrao() {
+  localStorage.removeItem(THEME_KEY);
+  setCssColors(DEFAULT_COLORS);
+  syncInputsWithColors(DEFAULT_COLORS);
+}
+
+function abrirModalCores() {
+  document.getElementById('colorModal').style.display = 'flex';
+}
+
+function fecharModalCores() {
+  document.getElementById('colorModal').style.display = 'none';
+}
     function todayIso() {
       return new Date().toISOString().slice(0, 10);
     }
@@ -555,6 +658,7 @@
       setDefaultDates();
       renderBackupStatus();
       initPinLock();
+      carregarCoresSalvas();
     }
     function saveDB() { localStorage.setItem(DB_KEY, JSON.stringify(clients)); }
     function getCurrentClient() { return clients.find(c => c.id === currentClientId) || null; }
