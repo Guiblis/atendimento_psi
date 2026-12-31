@@ -14,6 +14,19 @@
 
   <!-- Bloqueio local por PIN (SHA-256) -->
   <div id="pinLockOverlay" style="display:none; position:fixed; inset:0; background:rgba(46,35,74,0.92); z-index:9999; align-items:center; justify-content:center; padding:1.5rem;">
+    <div class="card" style="max-width:380px; width:100%; margin:0; text-align:center;">
+      <h3 id="pinTitle">Painel Bloqueado</h3>
+      <p class="subtitle" id="pinSubtitle">Digite seu PIN local para acessar os prontuários.</p>
+      <input type="password" id="pinInput" inputmode="numeric" placeholder="PIN (mín. 4 dígitos)" style="margin-bottom:0.75rem;" />
+      <div class="btn-group">
+        <button type="button" class="btn" id="pinActionBtn" onclick="submitPin()">Desbloquear</button>
+        <button type="button" class="btn btn-secondary" onclick="configurePinPrompt()">Definir / Alterar PIN</button>
+      </div>
+      <div class="feedback" id="pinFeedback"></div>
+    </div>
+  </div>
+
+  <header>
     <!-- Modal de Personalização de Cores -->
 <div id="colorModal" style="display:none; position:fixed; inset:0; background:rgba(46,35,74,0.65); z-index:9998; align-items:center; justify-content:center; padding:1.5rem;">
   <div class="card" style="max-width:400px; width:100%; margin:0;">
@@ -50,19 +63,6 @@
     </div>
   </div>
 </div>
-    <div class="card" style="max-width:380px; width:100%; margin:0; text-align:center;">
-      <h3 id="pinTitle">Painel Bloqueado</h3>
-      <p class="subtitle" id="pinSubtitle">Digite seu PIN local para acessar os prontuários.</p>
-      <input type="password" id="pinInput" inputmode="numeric" placeholder="PIN (mín. 4 dígitos)" style="margin-bottom:0.75rem;" />
-      <div class="btn-group">
-        <button type="button" class="btn" id="pinActionBtn" onclick="submitPin()">Desbloquear</button>
-        <button type="button" class="btn btn-secondary" onclick="configurePinPrompt()">Definir / Alterar PIN</button>
-      </div>
-      <div class="feedback" id="pinFeedback"></div>
-    </div>
-  </div>
-
-  <header>
     <div class="logo" onclick="showView('home')">Painel de Apoio</div>
     <nav>
       <button class="nav-btn" onclick="abrirModalCores()">Cores</button>
