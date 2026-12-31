@@ -61,6 +61,15 @@
           </div>
           <div class="feedback" id="notesFeedback"></div>
         </div>
+
+        <div class="card">
+          <h3>Atendimentos de Hoje</h3>
+          <p class="subtitle">Sincronizado com a planilha Agenda_Atendimentos.</p>
+          <div id="agendaHojeList"><p class="subtitle" style="margin:0;">Clique para atualizar.</p></div>
+          <div class="btn-group" style="justify-content: flex-start; margin-top: 0.75rem;">
+            <button class="btn" onclick="carregarAgendaHoje()">Atualizar Agenda</button>
+          </div>
+        </div>
       </div>
     </main>
   </div>
@@ -599,34 +608,34 @@
     const PROFILE_LABELS = { crianca: 'Criança (Pais + Criança)', adolescente: 'Adolescente', adulto: 'Adulto' };
 
     function buildContractText(client, modalidade) {
-  const hoje = new Date().toLocaleDateString('pt-BR');
-  const mod = modalidade || client.modalidade || 'Presencial';
-  const ehMenor = client.perfil === 'crianca' || client.perfil === 'adolescente';
+      const hoje = new Date().toLocaleDateString('pt-BR');
+      const mod = modalidade || client.modalidade || 'Presencial';
+      const ehMenor = client.perfil === 'crianca' || client.perfil === 'adolescente';
 
-  const blocoModalidade = mod === 'Presencial'
-    ? `CLÁUSULA 6ª — ATENDIMENTO PRESENCIAL
+      const blocoModalidade = mod === 'Presencial'
+        ? `CLÁUSULA 6ª — ATENDIMENTO PRESENCIAL
 6.1. As sessões serão realizadas presencialmente no consultório previamente acordado entre as partes.
 6.2. A transição pontual para o formato online poderá ocorrer apenas mediante acordo prévio entre psicólogo(a) e paciente/responsável.`
-    : mod === 'Online'
-    ? `CLÁUSULA 6ª — ATENDIMENTO ONLINE (TELEPSICOLOGIA)
+        : mod === 'Online'
+        ? `CLÁUSULA 6ª — ATENDIMENTO ONLINE (TELEPSICOLOGIA)
 6.1. As sessões serão realizadas por videochamada, em plataforma segura acordada entre as partes, em conformidade com as normativas vigentes do Conselho Federal de Psicologia (CFP).
 6.2. É de responsabilidade do(a) paciente/responsável estar em ambiente reservado, silencioso e com conexão estável, garantindo o sigilo da sessão.
 6.3. É expressamente proibida a gravação em áudio ou vídeo, transmissão ou captura de tela das sessões por qualquer uma das partes, sem autorização formal e prévia.`
-    : `CLÁUSULA 6ª — ATENDIMENTO HÍBRIDO (PRESENCIAL E ONLINE)
+        : `CLÁUSULA 6ª — ATENDIMENTO HÍBRIDO (PRESENCIAL E ONLINE)
 6.1. Os atendimentos poderão alternar entre os formatos presencial e online, conforme combinação prévia e necessidade clínica.
 6.2. Nos encontros online, aplicam-se integralmente as regras de privacidade, ambiente reservado, conexão estável e proibição de gravação em áudio ou vídeo, transmissão ou captura de tela sem autorização formal e prévia.`;
 
-  const blocoMenor = ehMenor
-    ? `\nCLÁUSULA 3ª-A — ATENDIMENTO DE CRIANÇA OU ADOLESCENTE
+      const blocoMenor = ehMenor
+        ? `\nCLÁUSULA 3ª-A — ATENDIMENTO DE CRIANÇA OU ADOLESCENTE
 3.1-A. O(A) responsável legal autoriza expressamente o acompanhamento psicológico do(a) menor.
 3.2-A. O sigilo profissional é garantido também ao(à) paciente menor de idade; aos responsáveis serão prestadas apenas informações necessárias ao desenvolvimento do processo terapêutico e à proteção da integridade do(a) paciente, preservando o conteúdo íntimo das sessões.\n`
-    : '';
+        : '';
 
-  const assinaturaPaciente = ehMenor
-    ? `____________________________________________________\nResponsável Legal pelo(a) Paciente\nNome / CPF:`
-    : `____________________________________________________\nPaciente (Contratante)\nNome / CPF:`;
+      const assinaturaPaciente = ehMenor
+        ? `____________________________________________________\nResponsável Legal pelo(a) Paciente\nNome / CPF:`
+        : `____________________________________________________\nPaciente (Contratante)\nNome / CPF:`;
 
-  return `CONTRATO DE PRESTAÇÃO DE SERVIÇOS PSICOLÓGICOS
+      return `CONTRATO DE PRESTAÇÃO DE SERVIÇOS PSICOLÓGICOS
 (TERAPIA COGNITIVO-COMPORTAMENTAL — TCC)
 
 IDENTIFICAÇÃO DAS PARTES
@@ -691,7 +700,7 @@ Psicólogo — CRP 06/226295
 
 
 ${assinaturaPaciente}`;
-}
+    }
 
     function addClient(e) {
       e.preventDefault();
@@ -719,6 +728,17 @@ ${assinaturaPaciente}`;
       e.target.reset();
       document.getElementById('clientsFeedback').textContent = `Cliente "${client.nome}" cadastrado.`;
       renderClients();
+
+      if (typeof salvarHorarioNaPlanilha === 'function' && client.horario) {
+        const hojeIso = new Date().toISOString().slice(0, 10);
+        salvarHorarioNaPlanilha({
+          data: hojeIso,
+          horario: client.horario,
+          codigo: client.nome,
+          modalidade: (client.modalidade || '').includes('Online') ? 'Online' : 'Presencial',
+          status: 'Agendado'
+        }).catch(() => {});
+      }
     }
 
     function renderClients() {
@@ -1073,6 +1093,32 @@ ${assinaturaPaciente}`;
           </div>
         `;
       }).join('');
+    }
+
+    async function carregarAgendaHoje() {
+      const el = document.getElementById('agendaHojeList');
+      if (!el) return;
+      el.innerHTML = `<p class="subtitle" style="margin:0;">Carregando...</p>`;
+      try {
+        const res = await buscarAtendimentosDoDia();
+        if (!res.ok) {
+          el.innerHTML = `<p class="subtitle" style="margin:0;">Não foi possível carregar (${escapeHtml(res.error || res.motivo || 'erro')}).</p>`;
+          return;
+        }
+        if (!res.atendimentos.length) {
+          el.innerHTML = `<p class="subtitle" style="margin:0;">Nenhum atendimento registrado para hoje.</p>`;
+          return;
+        }
+        el.innerHTML = res.atendimentos.map(a => `
+          <div class="session-item" style="padding:0.65rem 0.85rem; margin-bottom:0.5rem;">
+            <strong>${escapeHtml(a.horario || 'Sem horário')}</strong> — ${escapeHtml(a.codigo)}
+            <span class="badge" style="margin-left:0.4rem;">${escapeHtml(a.modalidade)}</span>
+            <span class="badge" style="margin-left:0.25rem;">${escapeHtml(a.status)}</span>
+          </div>
+        `).join('');
+      } catch (_) {
+        el.innerHTML = `<p class="subtitle" style="margin:0;">Erro ao conectar com a planilha.</p>`;
+      }
     }
 
     function exportAllBackup() {
