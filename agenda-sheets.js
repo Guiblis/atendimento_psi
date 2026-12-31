@@ -22,3 +22,15 @@ async function salvarHorarioNaPlanilha({ data, horario, codigo, modalidade, stat
 
   return { ok: true };
 }
+async function buscarAtendimentosDoDia(dataIso) {
+  const { url, token } = getAgendaConfig(); // ou use sua AGENDA_SCRIPT_URL
+  if (!url) return { ok: false, motivo: 'URL_NAO_CONFIGURADA', atendimentos: [] };
+
+  const params = new URLSearchParams({
+    data: dataIso || new Date().toISOString().slice(0, 10),
+    ...(token ? { token } : {})
+  });
+
+  const resp = await fetch(`${url}?${params.toString()}`);
+  return await resp.json();
+}
