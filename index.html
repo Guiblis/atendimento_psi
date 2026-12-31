@@ -7,15 +7,31 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<div class="print-only-header">
-  <strong>Guilherme Henrique Oliveira Ribeiro</strong><br />
-  Psicólogo — CRP 06/226295
-</div>
+  <div class="print-only-header">
+    <strong>Guilherme Henrique Oliveira Ribeiro</strong><br />
+    Psicólogo — CRP 06/226295
+  </div>
+
+  <!-- Bloqueio local por PIN (SHA-256) -->
+  <div id="pinLockOverlay" style="display:none; position:fixed; inset:0; background:rgba(46,35,74,0.92); z-index:9999; align-items:center; justify-content:center; padding:1.5rem;">
+    <div class="card" style="max-width:380px; width:100%; margin:0; text-align:center;">
+      <h3 id="pinTitle">Painel Bloqueado</h3>
+      <p class="subtitle" id="pinSubtitle">Digite seu PIN local para acessar os prontuários.</p>
+      <input type="password" id="pinInput" inputmode="numeric" placeholder="PIN (mín. 4 dígitos)" style="margin-bottom:0.75rem;" />
+      <div class="btn-group">
+        <button type="button" class="btn" id="pinActionBtn" onclick="submitPin()">Desbloquear</button>
+        <button type="button" class="btn btn-secondary" onclick="configurePinPrompt()">Definir / Alterar PIN</button>
+      </div>
+      <div class="feedback" id="pinFeedback"></div>
+    </div>
+  </div>
+
   <header>
     <div class="logo" onclick="showView('home')">Painel de Apoio</div>
     <nav>
       <button class="nav-btn active" id="nav-home" onclick="showView('home')">Início & Ferramentas</button>
       <button class="nav-btn" id="nav-clients" onclick="showView('clients')">Meus Clientes</button>
+      <button class="nav-btn" onclick="lockNow()">Bloquear</button>
     </nav>
   </header>
 
@@ -63,11 +79,30 @@
         </div>
 
         <div class="card">
-          <h3>Atendimentos de Hoje</h3>
+          <h3>Atendimentos do Dia</h3>
           <p class="subtitle">Sincronizado com a planilha Agenda_Atendimentos.</p>
+          <div class="form-grid" style="margin-bottom:0.75rem;">
+            <div>
+              <label for="agendaDataFiltro">Data</label>
+              <input type="date" id="agendaDataFiltro" onchange="carregarAgendaHoje()" />
+            </div>
+            <div>
+              <label for="agendaStatusFiltro">Status</label>
+              <select id="agendaStatusFiltro" onchange="renderAgendaHoje()">
+                <option value="">Todos</option>
+                <option value="Agendado">Agendado</option>
+                <option value="Confirmado">Confirmado</option>
+                <option value="Realizado">Realizado</option>
+                <option value="Cancelado">Cancelado</option>
+                <option value="Faltou">Faltou</option>
+              </select>
+            </div>
+          </div>
           <div id="agendaHojeList"><p class="subtitle" style="margin:0;">Clique para atualizar.</p></div>
+          <div class="feedback" id="agendaSyncMeta"></div>
           <div class="btn-group" style="justify-content: flex-start; margin-top: 0.75rem;">
             <button class="btn" onclick="carregarAgendaHoje()">Atualizar Agenda</button>
+            <button class="btn btn-secondary" onclick="configurePinPrompt()">PIN Local</button>
           </div>
         </div>
       </div>
@@ -84,6 +119,12 @@
           <button class="btn btn-secondary" onclick="document.getElementById('importAllInput').click()">Importar Backup</button>
           <input type="file" id="importAllInput" class="file-input-hidden" accept=".json" onchange="importAllBackup(event)" />
         </div>
+      </div>
+
+      <div class="card" style="padding:1rem 1.25rem;">
+        <p class="subtitle" id="backupStatusMeta" style="margin:0;">
+          Aviso LGPD: mantenha backups .json fora do repositório público.
+        </p>
       </div>
 
       <div class="card">
@@ -120,12 +161,21 @@
             </div>
             <div>
               <label for="new_horario">Dia / Horário habitual</label>
-              <input type="text" id="new_horario" placeholder="Ex.: Terças, 19h" />
+              <input type="text" id="new_horario" placeholder="Ex.: Terças, 19h ou 19:00" />
+            </div>
+            <div>
+              <label for="new_data_sessao">Data da 1ª sessão (opcional)</label>
+              <input type="date" id="new_data_sessao" />
             </div>
           </div>
           <button type="submit" class="btn">Cadastrar Cliente</button>
           <div class="feedback" id="clientsFeedback"></div>
         </form>
+      </div>
+
+      <div class="card" style="padding:1rem 1.25rem;">
+        <label for="clientSearch">Buscar cliente</label>
+        <input type="search" id="clientSearch" placeholder="Filtrar por código, modalidade ou horário..." oninput="renderClients()" />
       </div>
 
       <div class="grid" id="clientsList"></div>
@@ -159,7 +209,7 @@
         <h3 id="anamneseHeader">Anamnese TCC</h3>
         <div id="anamneseFieldsContainer"></div>
         <div class="toolbar-actions no-print">
-          <button class="btn" onclick="window.print()">Imprimir / Salvar PDF</button>
+          <button class="btn" onclick="printCurrentSection()">Imprimir / Salvar PDF</button>
         </div>
       </div>
 
@@ -177,7 +227,7 @@
         </div>
         <textarea id="contratoText" style="min-height: 420px;" oninput="saveContract()"></textarea>
         <div class="toolbar-actions no-print">
-          <button class="btn" onclick="window.print()">Imprimir / Salvar PDF</button>
+          <button class="btn" onclick="printCurrentSection()">Imprimir / Salvar PDF</button>
         </div>
       </div>
 
@@ -265,7 +315,7 @@
         <div class="toolbar-actions no-print" style="margin-top:0; margin-bottom:1rem;">
           <button type="button" class="btn" onclick="generateDailyReport()">Gerar Rascunho Local</button>
           <button type="button" class="btn btn-secondary" onclick="copyReport()">Copiar Relatório</button>
-          <button type="button" class="btn btn-secondary" onclick="window.print()">Imprimir / PDF</button>
+          <button type="button" class="btn btn-secondary" onclick="printCurrentSection()">Imprimir / PDF</button>
         </div>
         <textarea id="relatorioText" style="min-height: 300px;" oninput="saveReport()" placeholder="O relatório do dia aparecerá aqui..."></textarea>
         <div class="feedback" id="relatorioFeedback"></div>
@@ -391,7 +441,7 @@
         </div>
 
         <div class="toolbar-actions no-print">
-          <button class="btn" onclick="window.print()">Imprimir / Salvar PDF</button>
+          <button class="btn" onclick="printCurrentSection()">Imprimir / Salvar PDF</button>
         </div>
       </div>
     </main>
@@ -404,9 +454,12 @@
   <script src="agenda-sheets.js"></script>
   <script>
     const DB_KEY = 'psi_tcc_clientes_db_sem_ia_v1';
+    const PIN_HASH_KEY = 'psi_pin_sha256_v1';
+    const LAST_BACKUP_KEY = 'psi_last_backup_v1';
 
     let clients = [];
     let currentClientId = null;
+    let ultimaAgendaCarregada = [];
 
     const QUADRO_TASKS = {
       ansiedade_aguda: [
@@ -485,18 +538,98 @@
       }
     };
 
+    function todayIso() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function setDefaultDates() {
+      const hoje = todayIso();
+      ['agendaDataFiltro', 'sess_data', 'test_data', 'scale_data'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.value) el.value = hoje;
+      });
+    }
+
     function loadDB() {
       try { clients = JSON.parse(localStorage.getItem(DB_KEY)) || []; } catch (_) { clients = []; }
+      setDefaultDates();
+      renderBackupStatus();
+      initPinLock();
     }
     function saveDB() { localStorage.setItem(DB_KEY, JSON.stringify(clients)); }
     function getCurrentClient() { return clients.find(c => c.id === currentClientId) || null; }
+
+    // PIN Local
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    function initPinLock() {
+      const hash = localStorage.getItem(PIN_HASH_KEY);
+      const overlay = document.getElementById('pinLockOverlay');
+      if (!hash || !overlay) return;
+      overlay.style.display = 'flex';
+      document.getElementById('pinTitle').textContent = 'Painel Bloqueado';
+      document.getElementById('pinActionBtn').textContent = 'Desbloquear';
+    }
+    function lockNow() {
+      if (!localStorage.getItem(PIN_HASH_KEY)) {
+        configurePinPrompt();
+        return;
+      }
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinFeedback').textContent = '';
+      document.getElementById('pinLockOverlay').style.display = 'flex';
+    }
+    async function submitPin() {
+      const pin = document.getElementById('pinInput').value.trim();
+      const feedback = document.getElementById('pinFeedback');
+      const savedHash = localStorage.getItem(PIN_HASH_KEY);
+      if (pin.length < 4) {
+        feedback.textContent = 'Use pelo menos 4 dígitos.';
+        return;
+      }
+      const currentHash = await sha256Hex(pin);
+      if (!savedHash) {
+        localStorage.setItem(PIN_HASH_KEY, currentHash);
+        document.getElementById('pinLockOverlay').style.display = 'none';
+        return;
+      }
+      if (currentHash === savedHash) {
+        document.getElementById('pinInput').value = '';
+        feedback.textContent = '';
+        document.getElementById('pinLockOverlay').style.display = 'none';
+      } else {
+        feedback.textContent = 'PIN incorreto.';
+      }
+    }
+    async function configurePinPrompt() {
+      const novoPin = prompt('Digite um novo PIN local (mín. 4 dígitos) ou deixe vazio para remover o bloqueio:');
+      if (novoPin === null) return;
+      if (!novoPin.trim()) {
+        localStorage.removeItem(PIN_HASH_KEY);
+        document.getElementById('pinLockOverlay').style.display = 'none';
+        alert('Bloqueio por PIN removido.');
+        return;
+      }
+      if (novoPin.trim().length < 4) {
+        alert('O PIN deve ter pelo menos 4 dígitos.');
+        return;
+      }
+      localStorage.setItem(PIN_HASH_KEY, await sha256Hex(novoPin.trim()));
+      document.getElementById('pinLockOverlay').style.display = 'none';
+      alert('PIN local salvo.');
+    }
 
     function showView(viewName) {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById(`view-${viewName}`).classList.add('active');
       document.getElementById('nav-home').classList.toggle('active', viewName === 'home');
       document.getElementById('nav-clients').classList.toggle('active', viewName === 'clients' || viewName === 'client-detail');
-      if (viewName === 'clients') renderClients();
+      if (viewName === 'clients') {
+        renderBackupStatus();
+        renderClients();
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function rolarSuave(id) {
@@ -702,9 +835,10 @@ Psicólogo — CRP 06/226295
 ${assinaturaPaciente}`;
     }
 
-    function addClient(e) {
+    async function addClient(e) {
       e.preventDefault();
       const mod = document.getElementById('new_modalidade').value;
+      const dataPrimeiraSessao = document.getElementById('new_data_sessao').value || todayIso();
       const client = {
         id: 'cli_' + Date.now(),
         nome: document.getElementById('new_nome').value.trim(),
@@ -726,40 +860,62 @@ ${assinaturaPaciente}`;
       clients.unshift(client);
       saveDB();
       e.target.reset();
-      document.getElementById('clientsFeedback').textContent = `Cliente "${client.nome}" cadastrado.`;
+      setDefaultDates();
       renderClients();
 
+      const feedback = document.getElementById('clientsFeedback');
+      feedback.textContent = `Cliente "${client.nome}" cadastrado.`;
+
       if (typeof salvarHorarioNaPlanilha === 'function' && client.horario) {
-        const hojeIso = new Date().toISOString().slice(0, 10);
-        salvarHorarioNaPlanilha({
-          data: hojeIso,
+        const res = await salvarHorarioNaPlanilha({
+          data: dataPrimeiraSessao,
           horario: client.horario,
           codigo: client.nome,
           modalidade: (client.modalidade || '').includes('Online') ? 'Online' : 'Presencial',
           status: 'Agendado'
-        }).catch(() => {});
+        });
+        feedback.textContent = res.ok
+          ? `Cliente "${client.nome}" cadastrado e horário enviado para a planilha (${dataPrimeiraSessao}).`
+          : `Cliente "${client.nome}" cadastrado; envio enfileirado para nova tentativa.`;
       }
     }
 
     function renderClients() {
       const container = document.getElementById('clientsList');
-      if (!clients.length) {
-        container.innerHTML = `<div class="card"><p class="subtitle" style="margin:0;">Nenhum cliente cadastrado ainda.</p></div>`;
+      const termo = (document.getElementById('clientSearch')?.value || '').trim().toLowerCase();
+      const filtrados = clients.filter(c => {
+        if (!termo) return true;
+        const alvo = `${c.nome} ${c.contratoModalidade || c.modalidade} ${c.horario || ''}`.toLowerCase();
+        return alvo.includes(termo);
+      });
+
+      if (!filtrados.length) {
+        container.innerHTML = `<div class="card"><p class="subtitle" style="margin:0;">Nenhum cliente encontrado.</p></div>`;
         return;
       }
-      container.innerHTML = clients.map(c => `
-        <div class="client-card">
-          <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">
-              <h3 style="margin:0;">${escapeHtml(c.nome)}</h3>
-              <span class="badge">${PROFILE_LABELS[c.perfil]}</span>
+
+      container.innerHTML = filtrados.map(c => {
+        const sessoes = c.sessoes || [];
+        const ultimaSessao = sessoes[0]?.data || '—';
+        const tarefasPendentes = (c.tarefas || []).filter(t => !t.concluida).length;
+        return `
+          <div class="client-card">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">
+                <h3 style="margin:0;">${escapeHtml(c.nome)}</h3>
+                <span class="badge">${PROFILE_LABELS[c.perfil]}</span>
+              </div>
+              <p class="subtitle" style="margin-bottom:0.25rem;">${escapeHtml(c.contratoModalidade || c.modalidade)} • ${escapeHtml(c.horario || 'Horário a definir')}</p>
+              <p class="subtitle" style="margin-bottom:0;">
+                Sessões: <strong>${sessoes.length}</strong> (última: ${escapeHtml(ultimaSessao)}) •
+                Pendências: <strong>${tarefasPendentes}</strong> •
+                Testes: <strong>${(c.testes || []).length}</strong>
+              </p>
             </div>
-            <p class="subtitle" style="margin-bottom:0.25rem;">${escapeHtml(c.contratoModalidade || c.modalidade)} • ${escapeHtml(c.horario || 'Horário a definir')}</p>
-            <p class="subtitle" style="margin-bottom:0;">Sessões: <strong>${(c.sessoes || []).length}</strong> • Tarefas: <strong>${(c.tarefas || []).length}</strong> • Testes: <strong>${(c.testes || []).length}</strong></p>
+            <button class="btn" onclick="openClient('${c.id}')">Abrir Prontuário</button>
           </div>
-          <button class="btn" onclick="openClient('${c.id}')">Abrir Prontuário</button>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function openClient(id) {
@@ -785,6 +941,7 @@ ${assinaturaPaciente}`;
       document.getElementById('testesFeedback').textContent = '';
       document.getElementById('scaleFeedback').textContent = '';
 
+      setDefaultDates();
       toggleBfpFields();
       renderScaleForm();
       renderSessions(client);
@@ -827,6 +984,24 @@ ${assinaturaPaciente}`;
     function resetContractTemplate() { if (confirm('Regenerar modelo do contrato?')) applyContractModalidade(); }
     function savePlano() { const c = getCurrentClient(); if (!c) return; c.plano = { crencas: document.getElementById('plano_crencas').value, metas: document.getElementById('plano_metas').value, proximos: document.getElementById('plano_proximos').value }; saveDB(); }
 
+    function preparePrintMirrors() {
+      const activePanel = document.querySelector('.sub-panel.active');
+      if (!activePanel) return;
+      activePanel.querySelectorAll('textarea').forEach(ta => {
+        let mirror = ta.nextElementSibling;
+        if (!mirror || !mirror.classList.contains('print-mirror')) {
+          mirror = document.createElement('div');
+          mirror.className = 'print-mirror';
+          ta.insertAdjacentElement('afterend', mirror);
+        }
+        mirror.textContent = ta.value || '—';
+      });
+    }
+    function printCurrentSection() {
+      preparePrintMirrors();
+      window.print();
+    }
+
     async function addSession(e) {
       e.preventDefault();
       const c = getCurrentClient(); if (!c) return;
@@ -843,6 +1018,7 @@ ${assinaturaPaciente}`;
       saveDB();
       e.target.reset();
       document.getElementById('syncAgendaCheck').checked = syncCheck;
+      setDefaultDates();
       renderSessions(c);
 
       const feedback = document.getElementById('sessionFeedback');
@@ -857,7 +1033,7 @@ ${assinaturaPaciente}`;
           });
           feedback.textContent = res.ok
             ? 'Sessão salva localmente e horário enviado para Agenda_Atendimentos.'
-            : 'Sessão salva localmente (URL do Apps Script não configurada).';
+            : 'Sessão salva localmente; envio enfileirado para nova tentativa.';
         } catch (_) {
           feedback.textContent = 'Sessão salva localmente, mas houve falha ao enviar para a planilha.';
         }
@@ -1002,6 +1178,7 @@ ${assinaturaPaciente}`;
 
       saveDB();
       e.target.reset();
+      setDefaultDates();
       toggleBfpFields();
       renderTests(c);
       document.getElementById('testesFeedback').textContent = 'Registro de teste salvo localmente.';
@@ -1039,7 +1216,7 @@ ${assinaturaPaciente}`;
 
       const max = scale.items.length * 3;
       const classificacao = scale.classify(total);
-      const data = document.getElementById('scale_data').value || new Date().toISOString().slice(0, 10);
+      const data = document.getElementById('scale_data').value || todayIso();
 
       c.testes = c.testes || [];
       c.testes.unshift({
@@ -1095,49 +1272,98 @@ ${assinaturaPaciente}`;
       }).join('');
     }
 
+    function renderAgendaHoje() {
+      const el = document.getElementById('agendaHojeList');
+      const statusFiltro = document.getElementById('agendaStatusFiltro')?.value || '';
+      if (!el) return;
+
+      const lista = statusFiltro
+        ? ultimaAgendaCarregada.filter(a => a.status === statusFiltro)
+        : ultimaAgendaCarregada;
+
+      if (!lista.length) {
+        el.innerHTML = `<p class="subtitle" style="margin:0;">Nenhum atendimento encontrado para o filtro selecionado.</p>`;
+        return;
+      }
+
+      el.innerHTML = lista.map(a => `
+        <div class="session-item" style="padding:0.65rem 0.85rem; margin-bottom:0.5rem;">
+          <strong>${escapeHtml(a.horario || 'Sem horário')}</strong> — ${escapeHtml(a.codigo)}
+          <span class="badge" style="margin-left:0.4rem;">${escapeHtml(a.modalidade)}</span>
+          <span class="badge" style="margin-left:0.25rem;">${escapeHtml(a.status)}</span>
+        </div>
+      `).join('');
+    }
+
     async function carregarAgendaHoje() {
       const el = document.getElementById('agendaHojeList');
+      const meta = document.getElementById('agendaSyncMeta');
+      const dataIso = document.getElementById('agendaDataFiltro')?.value || todayIso();
       if (!el) return;
+
       el.innerHTML = `<p class="subtitle" style="margin:0;">Carregando...</p>`;
       try {
-        const res = await buscarAtendimentosDoDia();
+        const filaRes = typeof processarFilaAgenda === 'function'
+          ? await processarFilaAgenda()
+          : { enviados: 0, pendentes: 0 };
+
+        const res = await buscarAtendimentosDoDia(dataIso);
         if (!res.ok) {
           el.innerHTML = `<p class="subtitle" style="margin:0;">Não foi possível carregar (${escapeHtml(res.error || res.motivo || 'erro')}).</p>`;
           return;
         }
-        if (!res.atendimentos.length) {
-          el.innerHTML = `<p class="subtitle" style="margin:0;">Nenhum atendimento registrado para hoje.</p>`;
-          return;
-        }
-        el.innerHTML = res.atendimentos.map(a => `
-          <div class="session-item" style="padding:0.65rem 0.85rem; margin-bottom:0.5rem;">
-            <strong>${escapeHtml(a.horario || 'Sem horário')}</strong> — ${escapeHtml(a.codigo)}
-            <span class="badge" style="margin-left:0.4rem;">${escapeHtml(a.modalidade)}</span>
-            <span class="badge" style="margin-left:0.25rem;">${escapeHtml(a.status)}</span>
-          </div>
-        `).join('');
+        ultimaAgendaCarregada = res.atendimentos || [];
+        renderAgendaHoje();
+
+        const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        const filaInfo = filaRes.pendentes > 0 ? ` • ${filaRes.pendentes} pendente(s) na fila` : '';
+        if (meta) meta.textContent = `Sincronizado às ${hora}${filaInfo}`;
       } catch (_) {
         el.innerHTML = `<p class="subtitle" style="margin:0;">Erro ao conectar com a planilha.</p>`;
       }
     }
 
-    function exportAllBackup() {
-      const blob = new Blob([JSON.stringify({ exportadoEm: new Date().toISOString(), clientes: clients }, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `backup_clientes_tcc_${new Date().toISOString().slice(0,10)}.json`; a.click();
-      URL.revokeObjectURL(url);
+    function renderBackupStatus() {
+      const el = document.getElementById('backupStatusMeta');
+      if (!el) return;
+      const last = localStorage.getItem(LAST_BACKUP_KEY);
+      const formatted = last ? new Date(last).toLocaleString('pt-BR') : 'nenhum registrado';
+      el.textContent = `Último backup: ${formatted} • Aviso LGPD: mantenha arquivos .json fora do repositório público.`;
     }
+
+    function exportAllBackup() {
+      const agora = new Date().toISOString();
+      const blob = new Blob([JSON.stringify({ exportadoEm: agora, clientes: clients }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup_clientes_tcc_${agora.slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      localStorage.setItem(LAST_BACKUP_KEY, agora);
+      renderBackupStatus();
+    }
+
     function importAllBackup(event) {
       const file = event.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (Array.isArray(parsed.clientes)) { clients = parsed.clientes; saveDB(); renderClients(); document.getElementById('clientsFeedback').textContent = `Backup importado (${clients.length} cliente(s)).`; }
-        } catch (_) { document.getElementById('clientsFeedback').textContent = 'JSON inválido.'; }
+          if (Array.isArray(parsed.clientes)) {
+            clients = parsed.clientes;
+            saveDB();
+            renderClients();
+            document.getElementById('clientsFeedback').textContent = `Backup importado (${clients.length} cliente(s)).`;
+          }
+        } catch (_) {
+          document.getElementById('clientsFeedback').textContent = 'JSON inválido.';
+        }
       };
-      reader.readAsText(file); event.target.value = '';
+      reader.readAsText(file);
+      event.target.value = '';
     }
+
     function escapeHtml(str) { return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 
     loadDB();
