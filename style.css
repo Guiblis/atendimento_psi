@@ -37,9 +37,6 @@ html {
 
 body {
   background-color: var(--peach-bg);
-  background-image:
-    radial-gradient(circle at 12% 10%, rgba(234, 230, 245, 0.75) 0%, transparent 45%),
-    radial-gradient(circle at 88% 20%, rgba(255, 253, 251, 0.65) 0%, transparent 50%);
   color: var(--text-main);
   line-height: 1.6;
   min-height: 100vh;
@@ -47,8 +44,7 @@ body {
 
 /* Cabeçalho e navegação */
 header {
-  background-color: rgba(255, 253, 251, 0.92);
-  backdrop-filter: blur(8px);
+  background-color: var(--white);
   border-bottom: 1px solid var(--peach-border);
   padding: 1rem 2rem;
   display: flex;
@@ -147,7 +143,7 @@ nav {
   position: relative;
   overflow: hidden;
   background-color: var(--lav-500);
-  color: var(--white);
+  color: #FFFDFB;
   border: 1px solid transparent;
   padding: 0.65rem 1.25rem;
   border-radius: 8px;
@@ -223,7 +219,7 @@ nav {
 
 .btn.active-tab {
   background-color: var(--lav-700);
-  color: var(--white);
+  color: #FFFDFB;
   border-color: var(--lav-700);
 }
 
@@ -301,7 +297,7 @@ main {
 .timer-display.warning {
   background-color: var(--lav-300);
   border-color: var(--lav-400);
-  color: var(--white);
+  color: #FFFDFB;
 }
 
 /* Respiração guiada */
@@ -321,7 +317,7 @@ main {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--white);
+  color: #FFFDFB;
   font-weight: 600;
   font-size: 0.95rem;
   transition: transform 4s ease-in-out;
@@ -515,12 +511,14 @@ footer {
   .toolbar-actions,
   .no-print,
   #pinLockOverlay,
+  #colorModal,
   footer {
     display: none !important;
   }
 
   body {
     background: #FFFFFF;
+    color: #000000;
   }
 
   .print-only-header {
@@ -544,6 +542,8 @@ footer {
   .card {
     box-shadow: none;
     border: 1px solid #CCC;
+    background: #FFFFFF;
+    color: #000000;
     break-inside: auto;
     page-break-inside: auto;
     margin-bottom: 0;
@@ -585,6 +585,7 @@ footer {
     padding: 0.65rem 0.8rem;
     border-radius: 8px;
     font-size: 0.95rem;
-    color: #2E234A;
+    color: #000000;
   }
 }
+```[cite: 3]
